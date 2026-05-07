@@ -1,0 +1,16 @@
+# Pinned dependencies for the ICL Stability codebase.
+# Verified on autodl server (NVIDIA RTX PRO 6000 Blackwell, CUDA 12.4, Python 3.10).
+# Lower bounds reflect the minimum versions used for the reported runs.
+torch>=2.1.0,<2.7.0
+transformers>=4.40.0,<4.50.0
+datasets>=2.20.0,<3.0.0
+bitsandbytes>=0.43.0,<0.44.0
+accelerate>=0.30.0,<0.34.0
+pyyaml>=6.0
+numpy>=1.26.0,<2.0.0
+scikit-learn>=1.4.0
+tqdm>=4.66.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+# Optional, only used if cfg.logging.use_wandb is True:
+# wandb>=0.16.0

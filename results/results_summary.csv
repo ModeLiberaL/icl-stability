@@ -1,0 +1,5 @@
+arm,ICS_final,ICL_GAP_final,MMLU_acc_final,ECE_final
+F_A,0.4917,N/A,0.3375,0.4343
+F_M,0.4817,N/A,0.3417,0.4059
+F_None,0.5005,N/A,0.375,0.4072
+F_KL_v2,1.4134,-0.01,0.2792,0.2307

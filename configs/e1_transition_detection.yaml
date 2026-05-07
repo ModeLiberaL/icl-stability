@@ -1,0 +1,39 @@
+# E1: Characterise the ICL phase transition and its temporal relationship
+# to calibration collapse.  Run this experiment FIRST; it produces the
+# transition checkpoint that E2 branches from.
+
+# Inherits all base.yaml values; override below.
+
+experiment: "e1_transition_detection"
+seed: 42                        # run with seeds 42, 43, 44 for the paper
+
+training:
+  max_steps: 15000              # was 5000; extended to avoid LR-schedule exhaustion
+                                # and give sufficient time for ICS dynamics to develop
+  lr: 5.0e-5                   # was 2e-5; larger updates produce more visible ICS changes
+  warmup_steps: 500             # was 100; longer stable baseline before dynamics start
+
+probe:
+  # Phase-transition detection criterion for a *pretrained* model:
+  #   ICS probe rises >15 % above pretrained baseline for 2 consecutive
+  #   checkpoints.  T* = first step of that run.
+  #
+  #   Rationale for lowering from 0.50/3 to 0.15/2:
+  #   Llama-2-7B starts with a non-zero ICS baseline (~0.3–0.7); a 50 % rise
+  #   is physically unreachable in fine-tuning.  15 % is meaningful and
+  #   achievable while still filtering noise.
+  ics_rise_threshold: 0.15      # fractional rise above pretrained ICS baseline
+  consecutive_checkpoints: 2    # how many checkpoint windows must exceed threshold
+  eval_every_steps: 50          # was 100; finer resolution to catch transitions
+  layers: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 24]
+                                # was [8..16]; extended to early (4-7) and late (20,24)
+                                # layers to localise where the transition first fires
+
+checkpoint:
+  save_every_steps: 50          # aligned with eval_every_steps for clean bookkeeping
+
+output:
+  transition_checkpoint_dir: "outputs/e1/transition_checkpoint"
+  probe_log: "outputs/e1/probe_log.jsonl"
+  ece_log: "outputs/e1/ece_log.jsonl"
+  transition_meta: "outputs/e1/transition_meta.json"  # stores T*, baseline ICS

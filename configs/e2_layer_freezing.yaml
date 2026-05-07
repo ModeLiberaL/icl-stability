@@ -1,0 +1,37 @@
+# E2: Causal intervention via selective layer freezing.
+# All four arms branch from the SAME checkpoint saved by E1 at step T*.
+#
+# Arms:
+#   F_A   – freeze attention Q/K/V/O weights; train MLP + LayerNorm + LM head
+#   F_M   – freeze MLP weights; train attention + LayerNorm + LM head
+#   F_None – no freezing (baseline continuation)
+#   F_KL  – no freezing + functional ICL-geometry regularisation
+#
+# Set `arm` on the command line:  --arm F_A  (see scripts/run_e2.py)
+
+experiment: "e2_layer_freezing"
+seed: 42
+
+arm: "F_None"   # default; override via CLI
+
+# Path to the transition checkpoint produced by E1.
+# Can also be set via CLI: --transition_checkpoint_dir <path>
+transition_checkpoint_dir: "outputs/e1/transition_checkpoint"
+
+training:
+  # Continue training until the original total_steps budget is exhausted.
+  # run_e2.py subtracts T* from max_steps to compute remaining steps.
+  max_steps: 5000
+
+regularisation:
+  # Used only for F_KL arm.  λ is chosen via grid search on val set.
+  lambda_kl: 0.05               # grid: {0.01, 0.05, 0.1, 0.2}
+  icl_reg_every_steps: 1        # apply L_func_icl every training step (default)
+  # Seed for the TRAINING-regulariser ICL set. Must differ from the eval seed
+  # (`seed` at top-level = 42) to avoid probe contamination. See paper App. B.
+  icl_train_seed: 99
+
+output:
+  run_dir: "outputs/e2/{arm}"   # substituted at runtime
+  probe_log: "outputs/e2/{arm}/probe_log.jsonl"
+  ece_log: "outputs/e2/{arm}/ece_log.jsonl"

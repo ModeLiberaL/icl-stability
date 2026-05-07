@@ -1,0 +1,49 @@
+# Base configuration shared across all experiments.
+# Override fields in experiment-specific configs.
+
+model:
+  name: "meta-llama/Llama-2-7b-hf"       # or "mistralai/Mistral-7B-v0.1" for E4_M
+  dtype: "bfloat16"
+  gradient_checkpointing: true
+  # Flash attention is intentionally disabled: we need to materialise
+  # attention weight matrices for probe computation and L_func_icl.
+  # Memory is managed via bf16 + 8-bit optimiser + selective layer capture.
+  flash_attention: false
+
+training:
+  lr: 2.0e-5
+  weight_decay: 0.01
+  warmup_steps: 100
+  max_grad_norm: 1.0
+  physical_batch_size: 4            # per-GPU batch
+  gradient_accumulation_steps: 8   # effective batch = 32
+  max_steps: 5000                   # ~2 full passes over MMLU 5K + GSM8K 2K
+  optimizer: "adamw_8bit"           # bitsandbytes 8-bit AdamW, keeps model in bf16
+
+data:
+  mmlu_n_train: 5000
+  mmlu_n_eval: 1000
+  gsm8k_n_train: 2000
+  gsm8k_n_eval: 500
+  n_shot: 5                         # few-shot ICL examples in training prompts
+  max_seq_len: 640                  # max_demo_tokens(512) + max_query_tokens(128)
+  max_demo_tokens: 512
+  max_query_tokens: 128
+  seed: 42
+
+probe:
+  layers: [8, 9, 10, 11, 12, 13, 14, 15, 16]   # 0-indexed; mid-stack ICL circuit layers
+  eval_every_steps: 100
+  icl_eval_set_size: 500            # (query, D1, D2) triples for ICS + L_func_icl
+  icl_eval_batch_size: 2            # small batch for attention-capturing forward passes
+
+logging:
+  output_dir: "outputs"
+  log_every_steps: 10
+  use_wandb: false
+  wandb_project: "icl_calibration"
+  wandb_entity: null
+
+checkpoint:
+  save_every_steps: 100             # align with probe eval for clean bookkeeping
+  keep_last_n: 5
